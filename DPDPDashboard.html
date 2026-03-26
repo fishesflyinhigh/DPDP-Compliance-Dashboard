@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savaab — DPDP Compliance Diagnostic</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C0392B;
+  --red-light: #E74C3C;
+  --red-muted: #F9EDED;
+  --black: #1A1A1A;
+  --dark: #2C2C2C;
+  --mid: #6B6B6B;
+  --light: #B0AAA4;
+  --border: #E6E0D8;
+  --bg: #FAFAF7;
+  --white: #FFFFFF;
+  --card: #FFFFFF;
+  --sidebar-bg: #F4F1EC;
+  --nav-bg: #1A1A1A;
+  --radius: 10px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-sans); background: var(--bg); color: var(--dark); line-height: 1.6; min-height: 100vh; }
+
+/* NAV */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--nav-bg);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  height: 56px; display: flex; align-items: center;
+  padding: 0 32px;
+}
+.nav-brand {
+  font-family: var(--font-serif);
+  font-size: 1.25rem; font-weight: 700;
+  color: var(--white); letter-spacing: -0.01em;
+  cursor: pointer; flex-shrink: 0;
+}
+.nav-brand span { color: var(--red); }
+.nav-links { display: flex; gap: 4px; margin-left: 40px; }
+.nav-link {
+  font-size: 0.8125rem; font-weight: 500; color: rgba(255,255,255,0.55);
+  padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  transition: color 0.15s, background 0.15s; border: none; background: none;
+}
+.nav-link:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.06); }
+.nav-link.active { color: var(--white); background: rgba(255,255,255,0.1); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.nav-meta { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+
+/* VIEWS */
+.view { display: none; }
+.view.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* LANDING */
+.landing { max-width: 960px; margin: 0 auto; padding: 80px 32px; }
+.landing-eyebrow {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--red); margin-bottom: 24px;
+}
+.landing-title {
+  font-family: var(--font-serif); font-size: clamp(2.8rem, 5vw, 4.5rem);
+  font-weight: 700; line-height: 1.1; color: var(--black);
+  letter-spacing: -0.02em; margin-bottom: 24px;
+}
+.landing-title em { font-style: italic; color: var(--red); }
+.landing-sub {
+  font-size: 1.125rem; color: var(--mid); max-width: 520px;
+  line-height: 1.7; margin-bottom: 48px;
+}
+.landing-cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--red); color: var(--white);
+  padding: 14px 28px; border-radius: 8px; border: none;
+  font-family: var(--font-sans); font-size: 0.9375rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s, transform 0.1s;
+}
+.landing-cta:hover { background: var(--red-light); transform: translateY(-1px); }
+.landing-cta svg { width: 16px; height: 16px; }
+.landing-stats {
+  display: flex; gap: 40px; margin-top: 72px;
+  padding-top: 40px; border-top: 1px solid var(--border);
+}
+.stat-item {}
+.stat-num {
+  font-family: var(--font-serif); font-size: 2rem; font-weight: 700;
+  color: var(--black); line-height: 1;
+}
+.stat-label { font-size: 0.8125rem; color: var(--mid); margin-top: 4px; }
+.landing-note {
+  font-size: 0.8rem; color: var(--light); margin-top: 16px; font-style: italic;
+}
+
+/* DASHBOARD */
+.dashboard-wrap { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+.page-header { margin-bottom: 32px; }
+.page-title { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 700; color: var(--black); }
+.page-sub { font-size: 0.875rem; color: var(--mid); margin-top: 4px; }
+.empty-state {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 64px 40px;
+  text-align: center; box-shadow: var(--shadow);
+}
+.empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.3; }
+.empty-title { font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; color: var(--black); margin-bottom: 8px; }
+.empty-sub { font-size: 0.9rem; color: var(--mid); margin-bottom: 32px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--red); color: var(--white);
+  padding: 12px 24px; border-radius: 7px; border: none;
+  font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--red-light); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--white); color: var(--red);
+  border: 1.5px solid var(--red);
+  padding: 11px 22px; border-radius: 7px;
+  font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.btn-secondary:hover { background: var(--red-muted); }
+
+/* SCORE GRID */
+.score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.score-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  box-shadow: var(--shadow);
+}
+.score-card.main { border-top: 3px solid var(--red); }
+.score-card-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); margin-bottom: 8px; }
+.score-card-value { font-family: var(--font-serif); font-size: 2.75rem; font-weight: 700; line-height: 1; color: var(--black); }
+.score-card.main .score-card-value { color: var(--red); }
+.score-card-sub { font-size: 0.8rem; color: var(--mid); margin-top: 6px; }
+.risk-badge {
+  display: inline-block; padding: 4px 10px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 8px;
+}
+.risk-LOW_RISK { background: #EAF7EF; color: #1A7A3C; }
+.risk-MODERATE_RISK { background: #FEF4E4; color: #9B5A10; }
+.risk-HIGH_RISK { background: #FDECEA; color: #9B2A1A; }
+
+/* PILLAR BARS */
+.pillar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.pillar-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.pillar-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); margin-bottom: 12px; display: flex; justify-content: space-between; }
+.pillar-label span { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700; color: var(--black); letter-spacing: 0; }
+.pillar-bar-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.pillar-bar-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+.bar-legal { background: #2C3E50; }
+.bar-security { background: #1A6B5A; }
+.bar-governance { background: #5C3A8A; }
+
+/* SUMMARY ROW */
+.summary-row { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+.summary-chip {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px 18px; flex: 1; min-width: 140px;
+  box-shadow: var(--shadow);
+}
+.summary-chip-val { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--black); }
+.summary-chip-label { font-size: 0.75rem; color: var(--mid); margin-top: 2px; }
+
+/* SECTIONS */
+.section-block { margin-bottom: 32px; }
+.section-title {
+  font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700;
+  color: var(--black); margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+}
+.section-count { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; color: var(--mid); }
+
+/* RULE CARDS */
+.rule-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+  box-shadow: var(--shadow); cursor: pointer; transition: box-shadow 0.15s;
+}
+.rule-card:hover { box-shadow: var(--shadow-md); }
+.rule-card-header { display: flex; align-items: flex-start; gap: 12px; }
+.rule-card-badges { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 4px;
+  font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.severity-CRITICAL { background: #FDECEA; color: #9B2A1A; border: 1px solid #F5C6C2; }
+.severity-HIGH { background: #FEF4E4; color: #9B5A10; border: 1px solid #F9DCAB; }
+.severity-MEDIUM { background: #FEF9E7; color: #8B6900; border: 1px solid #F7E69B; }
+.severity-LOW { background: #EAF7EF; color: #1A7A3C; border: 1px solid #BBE6CC; }
+.pillar-LEGAL { background: #E9EDF2; color: #2C3E50; }
+.pillar-SECURITY { background: #E5F2EF; color: #1A6B5A; }
+.pillar-GOVERNANCE { background: #EEE8F5; color: #5C3A8A; }
+.rule-card-title { font-size: 0.9375rem; font-weight: 600; color: var(--black); flex: 1; }
+.rule-card-ref { font-size: 0.75rem; color: var(--light); margin-top: 4px; }
+.rule-card-action {
+  font-size: 0.8375rem; color: var(--mid); line-height: 1.55;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+  display: none;
+}
+.rule-card.open .rule-card-action { display: block; }
+.rule-card-toggle { font-size: 0.75rem; color: var(--red); margin-top: 8px; font-weight: 500; }
+
+/* TASKS */
+.task-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px; margin-bottom: 10px;
+  box-shadow: var(--shadow); display: flex; gap: 16px; align-items: flex-start;
+}
+.task-indicator { width: 4px; border-radius: 2px; flex-shrink: 0; align-self: stretch; }
+.task-CRITICAL { background: var(--red); }
+.task-HIGH { background: #E67E22; }
+.task-MEDIUM { background: #F39C12; }
+.task-LOW { background: #27AE60; }
+.task-body { flex: 1; }
+.task-title { font-size: 0.9rem; font-weight: 600; color: var(--black); margin-bottom: 4px; }
+.task-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* PENALTY BOX */
+.penalty-box {
+  background: #FEF8F6; border: 1px solid #F5C6C2;
+  border-radius: var(--radius); padding: 24px; margin-bottom: 32px;
+}
+.penalty-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--red); margin-bottom: 6px; }
+.penalty-value { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--red); }
+.penalty-note { font-size: 0.75rem; color: var(--mid); margin-top: 6px; line-height: 1.5; }
+
+/* DASHBOARD ACTIONS */
+.dash-actions { display: flex; gap: 12px; margin-bottom: 32px; }
+
+/* QUESTIONNAIRE */
+.q-layout { display: flex; height: calc(100vh - 56px); }
+.q-sidebar {
+  width: 260px; flex-shrink: 0; background: var(--sidebar-bg);
+  border-right: 1px solid var(--border); overflow-y: auto;
+  padding: 24px 0;
+}
+.q-sidebar-title {
+  font-family: var(--font-serif); font-size: 0.9375rem; font-weight: 700;
+  color: var(--dark); padding: 0 20px; margin-bottom: 20px;
+}
+.q-section-link {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px; cursor: pointer;
+  border-left: 3px solid transparent; transition: all 0.15s;
+  font-size: 0.8375rem; color: var(--mid); gap: 8px;
+}
+.q-section-link:hover { background: rgba(0,0,0,0.03); color: var(--dark); }
+.q-section-link.active { border-left-color: var(--red); background: rgba(192,57,43,0.05); color: var(--dark); font-weight: 500; }
+.q-section-progress { font-size: 0.72rem; color: var(--light); flex-shrink: 0; }
+.q-section-link.active .q-section-progress { color: var(--red); }
+.q-content { flex: 1; overflow-y: auto; padding: 0; }
+.q-top-bar {
+  position: sticky; top: 0; background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 16px 32px; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.q-progress-wrap { flex: 1; max-width: 400px; }
+.q-progress-label { font-size: 0.775rem; color: var(--mid); margin-bottom: 6px; }
+.q-progress-track { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.q-progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.3s ease; }
+.q-submit-btn {
+  background: var(--red); color: var(--white);
+  border: none; border-radius: 7px;
+  font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600;
+  padding: 10px 22px; cursor: pointer; transition: background 0.15s;
+  white-space: nowrap; flex-shrink: 0;
+}
+.q-submit-btn:hover:not(:disabled) { background: var(--red-light); }
+.q-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.q-sections { padding: 32px; }
+.q-section-block { margin-bottom: 48px; }
+.q-section-heading {
+  font-family: var(--font-serif); font-size: 1.25rem; font-weight: 700;
+  color: var(--black); margin-bottom: 4px;
+}
+.q-section-num { font-size: 0.75rem; color: var(--red); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.q-question { margin-bottom: 32px; }
+.q-question-text { font-size: 0.9375rem; font-weight: 600; color: var(--dark); margin-bottom: 6px; line-height: 1.5; }
+.q-guidance { font-size: 0.8rem; color: var(--mid); background: #F7F4EF; border-left: 3px solid var(--border); padding: 8px 12px; border-radius: 0 4px 4px 0; margin-bottom: 12px; line-height: 1.55; }
+.q-options { display: flex; flex-direction: column; gap: 8px; }
+.q-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border: 1.5px solid var(--border);
+  border-radius: 8px; cursor: pointer; background: var(--white);
+  transition: border-color 0.12s, background 0.12s, transform 0.1s;
+  font-size: 0.875rem; color: var(--dark);
+}
+.q-option:hover { border-color: #C4B8B0; background: #FDFCFB; }
+.q-option.selected { border-color: var(--red); background: var(--red-muted); color: var(--dark); }
+.q-option.selected:hover { border-color: var(--red); }
+.q-option-check {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.12s, background 0.12s;
+}
+.q-option.selected .q-option-check { border-color: var(--red); background: var(--red); }
+.q-option-check svg { display: none; }
+.q-option.selected .q-option-check svg { display: block; }
+.q-not-applicable { font-size: 0.8rem; color: var(--light); margin-top: 4px; }
+.q-multi-note { font-size: 0.8rem; color: var(--mid); font-style: italic; margin-bottom: 8px; }
+
+/* HISTORY */
+.history-wrap { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
+.history-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px 28px; margin-bottom: 16px;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 24px;
+  cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
+}
+.history-item:hover { box-shadow: var(--shadow-md); border-color: #D0C8BE; }
+.history-date { font-size: 0.8rem; color: var(--mid); min-width: 100px; }
+.history-score { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--black); min-width: 70px; }
+.history-risk { flex: 1; }
+.history-meta { font-size: 0.8rem; color: var(--mid); margin-top: 4px; }
+.history-arrow { color: var(--light); }
+
+/* LOADING OVERLAY */
+.loading-overlay {
+  position: fixed; inset: 0; background: rgba(26,26,26,0.65);
+  display: none; align-items: center; justify-content: center;
+  z-index: 999; backdrop-filter: blur(3px);
+}
+.loading-overlay.show { display: flex; }
+.loading-card {
+  background: var(--white); border-radius: 14px; padding: 48px 56px;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.loading-spinner {
+  width: 40px; height: 40px; border: 3px solid var(--border);
+  border-top-color: var(--red); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-family: var(--font-serif); font-size: 1.125rem; color: var(--dark); }
+.loading-sub { font-size: 0.8375rem; color: var(--mid); margin-top: 6px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--dark); color: var(--white);
+  padding: 12px 20px; border-radius: 8px; font-size: 0.875rem;
+  box-shadow: var(--shadow-md); z-index: 9999;
+  transform: translateY(80px); opacity: 0;
+  transition: transform 0.3s, opacity 0.3s;
+}
+.toast.show { transform: none; opacity: 1; }
+.toast.error { background: var(--red); }
+
+/* DETAIL VIEW */
+.detail-view { max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .pillar-grid { grid-template-columns: 1fr; }
+  .q-layout { flex-direction: column; height: auto; }
+  .q-sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; white-space: nowrap; display: flex; padding: 8px 0; }
+  .q-section-link { display: inline-flex; padding: 8px 14px; border-left: none; border-bottom: 2px solid transparent; }
+  .q-section-link.active { border-left-color: transparent; border-bottom-color: var(--red); }
+  .q-sidebar-title { display: none; }
+  .q-sections { padding: 20px; }
+  .landing-stats { flex-wrap: wrap; gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand" onclick="showView('landing')">Savaab<span>.</span></div>
+  <div class="nav-links">
+    <button class="nav-link" id="nav-dashboard" onclick="showView('dashboard')">Dashboard</button>
+    <button class="nav-link" id="nav-questionnaire" onclick="showView('questionnaire')">Questionnaire</button>
+    <button class="nav-link" id="nav-history" onclick="showView('history')">History</button>
+  </div>
+  <div class="nav-right">
+    <span class="nav-meta" id="nav-meta"></span>
+  </div>
+</nav>
+
+<!-- VIEWS -->
+<div class="view" id="view-landing"></div>
+<div class="view" id="view-dashboard"></div>
+<div class="view" id="view-questionnaire"></div>
+<div class="view" id="view-history"></div>
+<div class="view" id="view-detail"></div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-card">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Evaluating your responses</div>
+    <div class="loading-sub">Running 59 compliance rules…</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// RULE ENGINE DATA
+// ============================================================
+const RULE_ENGINE = [
+  {id:'OBL-A-01',title:'Territorial Applicability Assessment',section:'S.3',rule:'NA',penalty:0,pillar:'LEGAL',severity:'LOW',weight:2,action:'Conduct a written DPDP applicability assessment documenting all data flows involving personal data of individuals in India, including through cloud services and third-party tools.',na:false,qid:'OBL-A-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-A-02',title:'Role Classification — Fiduciary vs Processor',section:'S.2(i), S.2(k), S.8(1)',rule:'NA',penalty:0,pillar:'GOVERNANCE',severity:'LOW',weight:2,action:'Map every data stream to its correct role classification — Fiduciary for own-purpose data, Processor for client-instructed data — and apply the corresponding obligation set to each.',na:false,qid:'OBL-A-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-A-03',title:'Significant Data Fiduciary Risk Assessment',section:'S.10(1), R.13',rule:'R.13',penalty:150,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Conduct a documented SDF risk assessment against all five S.10(1) criteria and begin preparatory steps for DPO appointment, DPIA methodology, and audit framework if risk indicators are elevated.',na:false,qid:'OBL-A-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-B-01',title:'Lawful Basis Identification for All Processing',section:'S.4',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Create a processing register mapping every personal data category to its lawful basis — consent (S.6) or legitimate use (S.7) — with documented rationale for each classification.',na:false,qid:'OBL-B-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-B-02',title:'Purpose Limitation',section:'S.4, S.6(1)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Implement a purpose-change assessment workflow requiring legal review and fresh consent capture before any personal data is repurposed beyond its original collection purpose.',na:false,qid:'OBL-B-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-B-03',title:'Data Minimisation',section:'S.4, S.6(1)(b)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Audit all data collection points — forms, APIs, SDKs, app permissions — and remove any personal data collection that is not strictly necessary for the stated processing purpose.',na:false,qid:'OBL-B-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-C-01',title:'Pre-Consent Notice — Mandatory Content',section:'S.5(1), R.3',rule:'R.3',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Draft a standalone DPDP-compliant notice that itemises each data category, states each processing purpose, describes the consent withdrawal mechanism, explains how to exercise access/correction/erasure/nomination rights, and provides the DPBI complaint pathway.',na:false,qid:'OBL-C-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-C-02',title:'Notice Language Accessibility',section:'S.5(3), S.6(3)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Implement language selection on your consent notice interface and translate the notice into at least English plus the primary regional languages of your user base, with a roadmap for all 22 Eighth Schedule languages.',na:false,qid:'OBL-C-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-C-03',title:'Retroactive Notice for Pre-Act Consent',section:'S.5(2)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Design and schedule a retroactive notice campaign via email, in-app notification, or SMS to all existing users, documenting delivery records for each user notified.',na:false,qid:'OBL-C-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-C-04',title:'Notice on Withdrawal and Rights — Mechanism Accessibility',section:'S.5(1)(c)(d), R.3',rule:'R.3',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Update your privacy notice to include direct links to each functional rights mechanism — withdrawal, access, correction, erasure, nomination, and DPBI complaint — and ensure each mechanism is no more complex than your original consent flow.',na:false,qid:'OBL-C-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-D-01',title:'Consent Quality Standards',section:'S.6(1)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Redesign your consent flow to use active opt-in per purpose, remove pre-ticked boxes, unbundle consent from T&C acceptance, and ensure core service access does not require consent to non-essential data processing.',na:true,qid:'OBL-D-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-D-02',title:'Consent Unbundling — Separate Consent per Purpose',section:'S.6(1)(b)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Rebuild your consent UI to present each processing purpose as a separate consent toggle, ensuring users can accept core service consent while declining non-essential purposes like marketing and analytics.',na:true,qid:'OBL-D-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-D-03',title:'Withdrawal of Consent — Ease and Effect',section:'S.6(4)(5)(6)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'CRITICAL',weight:10,action:'Build a self-service consent withdrawal mechanism accessible within the same interface where consent was obtained, with automated cascade instructions to all downstream processors and a defined execution timeframe.',na:true,qid:'OBL-D-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-D-04',title:'Consent Burden of Proof',section:'S.6(10)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Implement a consent audit log that captures Data Principal identifier, timestamp, notice version hash, consented purposes, and consent mechanism for every consent event, with retention for the duration of processing plus a reasonable period.',na:true,qid:'OBL-D-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-D-05',title:'Consent Manager Integration',section:'S.6(7)(8)(9), R.4',rule:'R.4',penalty:50,pillar:'LEGAL',severity:'LOW',weight:2,action:'Verify your Consent Manager\'s DPBI registration status, execute a contract covering all First Schedule obligations including 7-year record retention, and maintain independent oversight of consent compliance.',na:true,qid:'OBL-D-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-E-01',title:'Identification and Documentation of Legitimate Use Basis',section:'S.7',rule:'NA',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Document every processing activity that relies on legitimate use rather than consent, mapping each to a specific S.7 category with written rationale and defined scope limits.',na:true,qid:'OBL-E-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-E-02',title:'Employee Data — Legitimate Use Scope Limitation',section:'S.7(i)',rule:'NA',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Map all employee data processing into two tracks: S.7(i) legitimate use (payroll, access control, security, benefits) and consent-required processing (wellness, surveys, marketing, analytics beyond employment scope), and obtain consent for the second track.',na:true,qid:'OBL-E-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-F-01',title:'Non-Delegable Accountability for Processors',section:'S.8(1)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Implement a vendor compliance monitoring program that includes pre-engagement due diligence, contractual DPDP obligations, and periodic assessment of each processor\'s security and compliance posture.',na:true,qid:'OBL-F-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-F-02',title:'Data Processor Contracts — Valid Contract Requirement',section:'S.8(2)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Inventory all third-party processors in your technology stack and execute DPDP-compliant Data Processing Agreements with each, covering processing scope, security standards, breach notification SLAs, sub-processor restrictions, and data return or deletion on termination.',na:true,qid:'OBL-F-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-F-03',title:'Data Quality — Accuracy for Decisions and Disclosure',section:'S.8(3)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Implement data validation checks at collection and at the point of use for decisions or disclosure, including automated consistency checks and a process for correcting inaccurate data before it is acted upon or shared.',na:false,qid:'OBL-F-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-F-04',title:'Technical and Organisational Measures Framework',section:'S.8(4)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Establish a privacy governance framework with assigned responsibilities, documented data inventory, privacy-by-design integration in your SDLC, employee training program, incident response plan, and a periodic compliance review schedule.',na:false,qid:'OBL-F-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-01',title:'Encryption, Obfuscation, and Tokenisation',section:'S.8(5), R.6(1)(a)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Implement encryption at rest for all databases containing personal data, enforce TLS 1.2+ for all data in transit, mask or tokenise PII in API responses and internal tools, and store encryption keys in a separate key management system.',na:false,qid:'OBL-G-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-02',title:'Access Controls — Principle of Least Privilege',section:'S.8(5), R.6(1)(b)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Implement role-based access controls on all systems containing personal data, enforce MFA for all privileged and database access, establish a joiners/movers/leavers process for timely access revocation, and schedule quarterly access reviews.',na:false,qid:'OBL-G-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-03',title:'Monitoring, Logs, and Audit Trails',section:'S.8(5), R.6(1)(c)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Deploy access logging on all personal data systems, centralise logs in a SIEM or equivalent platform, implement automated anomaly alerting, ensure logs are stored separately from monitored systems to prevent tampering, and schedule periodic log reviews.',na:false,qid:'OBL-G-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-04',title:'Minimum Log Retention — One Year',section:'R.6(1)(e)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'HIGH',weight:7,action:'Update your log retention policy to specify a minimum one-year retention period for all access, processing, and security event logs, and configure your log infrastructure to enforce this minimum.',na:false,qid:'OBL-G-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-05',title:'Business Continuity and Backup',section:'S.8(5), R.6(1)(d)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'HIGH',weight:7,action:'Implement at least daily production data backups stored in a geographically or logically separate location, encrypt all backups, schedule periodic restoration testing, and document Recovery Time and Recovery Point Objectives.',na:false,qid:'OBL-G-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-G-06',title:'Security Provisions in Processor Contracts',section:'R.6(1)(f)',rule:'R.6',penalty:250,pillar:'SECURITY',severity:'HIGH',weight:7,action:'Amend all DPAs to include mandatory security clauses: encryption standards, access control requirements, one-year log retention, breach notification SLAs to the Fiduciary, backup requirements, and the Fiduciary\'s right to audit processor security compliance.',na:false,qid:'OBL-G-06',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-H-01',title:'Breach Notification to Data Principals',section:'S.8(6), R.7',rule:'R.7',penalty:200,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Develop a breach response plan with a notification workflow that identifies affected Data Principals, issues notification without delay via email or in-app alert, and includes pre-drafted templates.',na:false,qid:'OBL-H-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-H-02',title:'Breach Report to DPBI — Within 72 Hours',section:'S.8(6), R.7',rule:'R.7',penalty:200,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Build an incident response protocol with a 72-hour Board notification workflow, a pre-prepared report template covering breach cause, nature, extent, impact, mitigation, and Data Principal notifications, and register with the DPBI digital office portal.',na:false,qid:'OBL-H-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-H-03',title:'Breach Notification Readiness — Technical Infrastructure',section:'S.8(5)(6), R.6, R.7',rule:'R.6, R.7',penalty:250,pillar:'SECURITY',severity:'HIGH',weight:7,action:'Deploy automated breach detection (IDS/IPS or SIEM alerting), build a query capability to identify affected Data Principals per breach event, and implement and test a mass notification system via email, in-app, or SMS.',na:false,qid:'OBL-H-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-I-01',title:'General Erasure — Consent Withdrawal or Purpose Cessation',section:'S.8(7)(a), R.8',rule:'R.8',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Build data erasure workflows triggered by consent withdrawal, account deletion, and purpose cessation, with automated cascade instructions to all processors, erasure verification logging, and a legal hold exception process for data required by law.',na:false,qid:'OBL-I-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-I-02',title:'Deemed Purpose Cessation — Inactivity Trigger',section:'S.8(8), R.8',rule:'R.8',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Implement per-user last-activity-date tracking based on last login, last transaction, or last rights exercise, and build an automated flagging system that triggers the erasure or pre-erasure notice workflow when users approach the applicable inactivity threshold.',na:false,qid:'OBL-I-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-I-03',title:'Mandatory 3-Year Inactivity Erasure — Large Platforms',section:'S.8(7)(8), R.8',rule:'R.8',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Implement a three-year inactivity clock triggered from last user contact, with automated erasure workflows, legal hold exception processing, and a 48-hour pre-erasure notification to the Data Principal before execution.',na:true,qid:'OBL-I-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-I-04',title:'48-Hour Pre-Erasure Notice to Data Principal',section:'R.8',rule:'R.8',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Build an automated pre-erasure notification system that sends notice at least 48 hours before scheduled erasure, gives the Data Principal a clear re-engagement option, and conditionally halts erasure if the user responds within the window.',na:true,qid:'OBL-I-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-I-05',title:'Processor Erasure Instruction',section:'S.8(7)(b)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Add contractual erasure clauses to all DPAs specifying deletion timeframe upon instruction, build a process for issuing erasure instructions to all processors holding copies of the erased user\'s data, and require documented confirmation of erasure from each processor.',na:true,qid:'OBL-I-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-J-01',title:'Publication of Contact Information',section:'S.8(9)',rule:'R.9',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Publish a named privacy contact with email and phone on your website footer and privacy policy page, accessible within two clicks from the homepage.',na:false,qid:'OBL-J-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-J-02',title:'Grievance Redressal Mechanism and 90-Day SLA',section:'S.8(10), S.13',rule:'R.14(3)',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Set up a dedicated privacy grievance email or form with case ID tracking, auto-acknowledgement, and a 90-day resolution SLA monitored by a named person.',na:false,qid:'OBL-J-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-K-01',title:'Right to Access — Summary of Data and Processing',section:'S.11',rule:'R.14',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Build an access request workflow — either self-service in-app or via a request form — that generates a summary of data held, purposes, and third-party recipients, with a 90-day response SLA.',na:false,qid:'OBL-K-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-K-02',title:'Right to Correction of Personal Data',section:'S.12(1), S.12(2)',rule:'R.14',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Implement a data correction request channel with a 90-day SLA that updates underlying records and cascades corrections to all processors and third parties holding the data.',na:false,qid:'OBL-K-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-K-03',title:'Right to Erasure by Data Principal Request',section:'S.12(3)',rule:'R.14',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Build a data erasure workflow that processes deletion requests within 90 days, checks for legal hold exceptions, executes deletion across all databases, and issues erasure instructions to every processor holding that user\'s data.',na:false,qid:'OBL-K-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-K-04',title:'Right to Grievance and DPBI Escalation Path',section:'S.13',rule:'R.14(3)',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Add a clear statement to your privacy notice and grievance response communications informing users of their right to approach the Data Protection Board of India if their grievance is not resolved within 90 days, along with the Board\'s contact details.',na:false,qid:'OBL-K-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-K-05',title:'Right to Nominate for Death or Incapacity',section:'S.14',rule:'R.14(4)',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Add a nomination registration feature in account settings where users can designate a nominee, and build a process to verify and honour nominee requests upon death or incapacity of the user.',na:false,qid:'OBL-K-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:''},
+  {id:'OBL-L-01',title:'Age Identification for Children\'s Data',section:'S.9',rule:'R.10',penalty:200,pillar:'LEGAL',severity:'CRITICAL',weight:10,action:'Implement an age gate or age verification step at registration that identifies users under 18 before any personal data processing begins, and flag child accounts for differentiated treatment.',na:true,qid:'OBL-L-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-L-02',title:'Verifiable Parental Consent Before Processing',section:'S.9(1)',rule:'R.10',penalty:200,pillar:'LEGAL',severity:'CRITICAL',weight:10,action:'Build a parental consent flow that verifies the parent\'s identity and adult status through government ID, DigiLocker, or other reliable means before any processing of the child\'s data begins.',na:true,qid:'OBL-L-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-L-03',title:'Prohibition on Detrimental Processing of Children\'s Data',section:'S.9(2)',rule:'NA',penalty:200,pillar:'LEGAL',severity:'CRITICAL',weight:10,action:'Conduct a child impact assessment across all product features accessible to users under 18, identifying and removing or safeguarding any design patterns, algorithms, or content delivery mechanisms that could be detrimental to child well-being.',na:true,qid:'OBL-L-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-L-04',title:'Prohibition on Tracking and Targeted Advertising to Children',section:'S.9(3)',rule:'NA',penalty:200,pillar:'LEGAL',severity:'CRITICAL',weight:10,action:'Implement a system-wide exclusion for child accounts from all behavioural tracking (Google Analytics, Facebook Pixel, etc.), retargeting, and advertising personalisation systems.',na:true,qid:'OBL-L-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-L-05',title:'Children\'s Data Exemptions — Fourth Schedule',section:'S.9(4), S.9(5)',rule:'R.12',penalty:50,pillar:'LEGAL',severity:'LOW',weight:2,action:'Document the specific Fourth Schedule exemption being relied upon, the processing activities it covers, and confirm that no processing outside the exemption scope is conducted without verified parental consent.',na:true,qid:'OBL-L-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-M-01',title:'Verifiable Guardian Consent for Persons with Disability',section:'S.9(1)',rule:'R.11',penalty:200,pillar:'LEGAL',severity:'HIGH',weight:7,action:'Build a guardian consent flow that verifies guardianship through court appointment documentation under the RPwD Act 2016 or designation under the National Trust Act 1999 before processing the personal data of persons with disability who have lawful guardians.',na:true,qid:'OBL-M-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-N-01',title:'Data Processor — Processing Under Valid Contract',section:'S.8(2), S.8(1)',rule:'NA',penalty:50,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Execute a Data Processing Agreement with every Data Fiduciary client that specifies processing purpose, scope, security requirements, breach notification obligations, and data return or deletion on termination — before any processing begins.',na:true,qid:'OBL-N-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-N-02',title:'Data Processor — Security Safeguards Implementation',section:'S.8(5)',rule:'R.6(1)(f)',penalty:250,pillar:'SECURITY',severity:'CRITICAL',weight:10,action:'Implement encryption at rest and in transit, role-based access controls, access log monitoring with one-year retention, regular tested backups, and audit-ready security documentation for all client personal data.',na:true,qid:'OBL-N-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-N-03',title:'Data Processor — Breach Notification to Fiduciary',section:'S.8(6)',rule:'R.6(1)(f), R.7',penalty:50,pillar:'SECURITY',severity:'HIGH',weight:7,action:'Establish a breach notification SLA of 24 hours or less for notifying Data Fiduciary clients, with an incident response plan that includes immediate assessment, client notification, and cooperation with the client\'s DPBI reporting obligations.',na:true,qid:'OBL-N-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-O-01',title:'DPO Appointment — India-Based and Board-Accountable',section:'S.10(2)(a)',rule:'R.13',penalty:150,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Appoint a named individual as DPO who is physically located in India, reports directly to the Board of Directors, and is published as the primary contact for the DPBI and for Data Principal grievances.',na:true,qid:'OBL-O-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-O-02',title:'Independent Data Auditor Appointment',section:'S.10(2)(b)',rule:'R.13',penalty:150,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Engage an independent external data auditor with data protection expertise, documented independence from the company, and full access to systems and compliance documentation for annual audit.',na:true,qid:'OBL-O-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-O-03',title:'Annual Data Protection Impact Assessment',section:'S.10(2)(c)',rule:'R.13(1), R.13(2)',penalty:150,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Establish an annual DPIA cycle covering all significant personal data processing activities, with a structured methodology, documented risk assessment and remediation, and submission of significant observations to the DPBI through the independent auditor.',na:true,qid:'OBL-O-03',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-O-04',title:'Algorithmic Due Diligence — Software Risk Assessment',section:'S.10(2)',rule:'R.13(3)',penalty:150,pillar:'GOVERNANCE',severity:'HIGH',weight:7,action:'Create an inventory of all algorithms, AI models, and automated decision-making systems that process personal data, conduct a risk assessment of each for potential harm to Data Principal rights, and incorporate findings into your annual DPIA.',na:true,qid:'OBL-O-04',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-O-05',title:'Data Localisation — Specified Personal Data Categories',section:'S.10(2)',rule:'R.13(4)',penalty:150,pillar:'SECURITY',severity:'LOW',weight:2,action:'Establish a monitoring process for government notifications specifying data categories requiring localisation, assess which of your data categories are at risk, and develop an infrastructure contingency plan for localisation if required.',na:true,qid:'OBL-O-05',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-P-01',title:'Cross-Border Transfer — Blacklist Monitoring and Documentation',section:'S.16',rule:'R.15',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Create a cross-border data flow map documenting all personal data transfers outside India — including cloud provider storage locations, third-party processor jurisdictions, and API data flows — and set up a monitoring process for MeitY blacklist notifications.',na:true,qid:'OBL-P-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-P-02',title:'Cross-Border Transfer Conditions — Foreign Government Access',section:'S.16',rule:'R.15',penalty:50,pillar:'GOVERNANCE',severity:'MEDIUM',weight:4,action:'Review all contracts with international cloud providers and processors for foreign government data access or disclosure clauses, assess the disclosure risk for each jurisdiction, and add data transfer protection clauses to all international DPAs.',na:true,qid:'OBL-P-02',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+  {id:'OBL-Q-01',title:'S.17 Exemption Assessment — State, Security, and Research',section:'S.17',rule:'R.16',penalty:50,pillar:'LEGAL',severity:'MEDIUM',weight:4,action:'Document the specific S.17 or R.16 exemption being relied upon, map each processing activity to the exemption scope, confirm that S.8(1) accountability and S.8(5) security safeguard obligations are maintained regardless of exemption, and do not extend the exemption beyond its statutory limits.',na:true,qid:'OBL-Q-01',pass:'COMPLIANT',fail:['NON_COMPLIANT','PARTIAL'],naCode:'NOT_APPLICABLE'},
+];
+
+// ============================================================
+// QUESTIONNAIRE DATA
+// ============================================================
+const QUESTIONNAIRE = [
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-01',qt:'What is your company\'s primary business model?',rt:'single',dc:'ALWAYS',gt:'Choose the model that best describes how your product reaches its end users. If you are unsure, think about who pays you and who uses your product.',opts:[{t:'B2C — we sell products or services directly to individual end users.',c:'COMPLIANT'},{t:'B2B — we sell to other businesses and do not serve individual consumers directly.',c:'COMPLIANT'},{t:'B2B2C — we sell to businesses whose customers are individual consumers.',c:'COMPLIANT'},{t:'Marketplace — we operate a platform that connects buyers and sellers.',c:'COMPLIANT'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-02',qt:'What industry does your company operate in?',rt:'multi',dc:'ALWAYS',gt:'Select every sector that applies to your product.',opts:[{t:'SaaS / Enterprise software',c:'COMPLIANT'},{t:'Fintech / Payments / Lending',c:'COMPLIANT'},{t:'Healthtech / Telemedicine',c:'COMPLIANT'},{t:'Edtech',c:'COMPLIANT'},{t:'E-commerce / D2C',c:'COMPLIANT'},{t:'Gaming',c:'COMPLIANT'},{t:'Social media / Community platform',c:'COMPLIANT'},{t:'HR tech / Recruitment',c:'COMPLIANT'},{t:'Logistics / Supply chain',c:'COMPLIANT'},{t:'Other',c:'COMPLIANT'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-03',qt:'How many registered users does your platform currently have?',rt:'single',dc:'ALWAYS',gt:'Use your total registered user count, not active users. If you have multiple products count across all of them.',opts:[{t:'Pre-launch — our product has not yet launched and we have no live users.',c:'COMPLIANT'},{t:'Early stage — we have fewer than 10,000 registered users.',c:'COMPLIANT'},{t:'Growing — we have between 10,000 and 1 lakh registered users.',c:'COMPLIANT'},{t:'Scaling (1 lakh–50 lakh users); Large (50 lakh–2 crore users); Very large (over 2 crore users).',c:'COMPLIANT'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-04',qt:'Approximately how many of your users are under 18 years of age?',rt:'single',dc:'ALWAYS',gt:'If you do not collect age data, select your best estimate based on your product type and user base.',opts:[{t:'None — we do not knowingly have any users under 18 years of age.',c:'COMPLIANT'},{t:'Some — we have fewer than 50 lakh users under 18 years of age.',c:'PARTIAL'},{t:'Significant — we have over 50 lakh users under 18 years of age.',c:'PARTIAL'},{t:'Not applicable — we are a B2B platform with no consumer-facing users.',c:'NOT_APPLICABLE'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-05',qt:'Does your product collect personal data directly from individual users for your own purposes?',rt:'single',dc:'ALWAYS',gt:'If you have a signup form, user accounts, or collect any information about your end users to run your own product — answer Yes.',opts:[{t:'Yes — we collect personal data for our own purposes.',c:'COMPLIANT'},{t:'No — we do not collect personal data for our own purposes.',c:'NON_COMPLIANT'},{t:'Partially — we collect some data for our own purposes and some on behalf of clients.',c:'PARTIAL'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-06',qt:'Does your product process personal data on behalf of other businesses or clients?',rt:'single',dc:'ALWAYS',gt:'B2B SaaS companies that store or process their clients\' customer data are typically Data Processors for that data.',opts:[{t:'Yes — we process personal data on behalf of clients.',c:'COMPLIANT'},{t:'No — we do not process data on behalf of other businesses.',c:'NON_COMPLIANT'},{t:'Partially — we process both our own user data and personal data on behalf of clients.',c:'PARTIAL'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-07',qt:'What categories of personal data does your company collect or process?',rt:'multi',dc:'ALWAYS',gt:'Select every category that passes through your systems in any form.',opts:[{t:'Basic identity data — names, emails, phone numbers',c:'COMPLIANT'},{t:'Address and location data',c:'COMPLIANT'},{t:'Financial data',c:'COMPLIANT'},{t:'Government ID data',c:'COMPLIANT'},{t:'Health or medical data',c:'COMPLIANT'},{t:'Biometric data',c:'COMPLIANT'},{t:'Children\'s data',c:'COMPLIANT'},{t:'Employee or HR data',c:'COMPLIANT'},{t:'Behavioural data',c:'COMPLIANT'},{t:'Communications data',c:'COMPLIANT'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-08',qt:'Does your company store or transfer personal data using servers or cloud services located outside India?',rt:'single',dc:'ALWAYS',gt:'Check where your cloud provider\'s data centres are located. AWS, Google Cloud, and Azure all have Indian regions — but many companies default to Singapore or US East without realising it.',opts:[{t:'Yes — we use international cloud or infrastructure.',c:'COMPLIANT'},{t:'No — all our data is stored and processed within India only.',c:'COMPLIANT'},{t:'Unsure — we are not certain where all our data is stored or processed.',c:'UNKNOWN'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-09',qt:'Which cloud or infrastructure providers does your company use?',rt:'multi',dc:'SHOW IF PROFILE-08 = Yes OR PROFILE-08 = Not Sure',gt:'Select every provider your engineering team uses including for analytics, email, payments, monitoring, and backup.',opts:[{t:'AWS',c:'COMPLIANT'},{t:'Google Cloud Platform',c:'COMPLIANT'},{t:'Microsoft Azure',c:'COMPLIANT'},{t:'Oracle Cloud',c:'COMPLIANT'},{t:'DigitalOcean',c:'COMPLIANT'},{t:'Cloudflare',c:'COMPLIANT'},{t:'Only Indian providers or on-premise',c:'COMPLIANT'},{t:'Other international providers',c:'COMPLIANT'},{t:'Not sure',c:'UNKNOWN'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'PROFILE-10',qt:'Does your company claim any statutory exemption from DPDP Act obligations?',rt:'single',dc:'ALWAYS',gt:'Most startups will answer No. Answer Yes only if you have taken a deliberate legal position that a specific Section 17 exemption applies.',opts:[{t:'Yes — we claim a specific statutory exemption.',c:'COMPLIANT'},{t:'No — we do not claim any exemption.',c:'NON_COMPLIANT'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'OBL-A-01',qt:'Have you formally assessed whether your company collects or processes personal data of users in India?',rt:'single',dc:'ALWAYS',gt:'Most technology startups that collect any personal data from users located in India are subject to the DPDP Act.',opts:[{t:'Yes — we have completed a formal written DPDP applicability assessment.',c:'COMPLIANT'},{t:'No — we have not assessed whether the DPDP Act applies to our data processing activities.',c:'NON_COMPLIANT'},{t:'Partially — we have an informal view but have not produced a documented assessment.',c:'PARTIAL'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'OBL-A-02',qt:'Has your company documented whether it acts as a Data Fiduciary, a Data Processor, or both?',rt:'single',dc:'ALWAYS',gt:'A Data Fiduciary decides what data to collect and why. A Data Processor processes data on behalf of a client. Many startups are both.',opts:[{t:'Yes — we have documented our role classification for every category of personal data we handle.',c:'COMPLIANT'},{t:'No — we have not classified our role under the Act for our data streams.',c:'NON_COMPLIANT'},{t:'Partially — we have classified our role for some data streams but not all.',c:'PARTIAL'}]},
+  {sn:1,st:'Company Profile and Data Mapping',qid:'OBL-A-03',qt:'Have you evaluated whether your company could be classified as a Significant Data Fiduciary?',rt:'single',dc:'ALWAYS',gt:'SDF designation triggers additional obligations including a resident DPO, annual DPIAs, and independent audits.',opts:[{t:'Yes — we have conducted a documented SDF risk assessment against all five criteria under the Act.',c:'COMPLIANT'},{t:'No — we have not assessed our Significant Data Fiduciary risk profile.',c:'NON_COMPLIANT'},{t:'Partially — we have considered some SDF criteria but have not completed a full documented assessment.',c:'PARTIAL'}]},
+  {sn:2,st:'Data Collection and Lawful Basis',qid:'OBL-B-01',qt:'Do you maintain a register that identifies the legal basis for every type of personal data your company collects?',rt:'single',dc:'ALWAYS',gt:'Look for a spreadsheet, Notion doc, or any document that lists each type of personal data you collect alongside the reason you are allowed to process it.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:2,st:'Data Collection and Lawful Basis',qid:'OBL-B-02',qt:'Does your company use personal data only for the specific purpose it was collected for?',rt:'single',dc:'ALWAYS',gt:'Think about whether your engineering or product team has ever repurposed user data — for example, using signup data for A/B testing or pushing users into a marketing funnel.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:2,st:'Data Collection and Lawful Basis',qid:'OBL-B-03',qt:'Does your company collect only the personal data that is strictly necessary for the stated purpose at every collection point?',rt:'single',dc:'ALWAYS',gt:'Open your mobile app permissions list, your signup form, and your SDK integrations — does every permission and field directly correspond to a feature the user actually uses?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:2,st:'Data Collection and Lawful Basis',qid:'OBL-E-01',qt:'For personal data processed without user consent, have you documented which legitimate use category under the law applies?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'The law allows processing without consent for eight specific purposes only — employment, legal compliance, medical emergency, court proceedings, state functions, preventing health threats, business acquisitions, and debt recovery.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:2,st:'Data Collection and Lawful Basis',qid:'OBL-E-02',qt:'Have you mapped your employee data processing to separate what falls under the employment exemption versus what requires separate employee consent?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'List all the ways your company collects and uses employee data — HR systems, attendance, expense tools, internal surveys, performance software.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-C-01',qt:'Before collecting consent, does your company show users a standalone notice listing what data you collect, why, how to withdraw consent, rights, and how to complain to the Data Protection Board?',rt:'single',dc:'ALWAYS',gt:'Pull up your current privacy notice or consent flow — does it appear as a separate screen or document before consent is collected?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-C-02',qt:'Do you offer your privacy notice and consent request in English plus the primary regional languages your users speak?',rt:'single',dc:'ALWAYS',gt:'Check your consent flow for a language selector.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-C-03',qt:'Do you have a plan to send a DPDP-compliant privacy notice to all existing users who signed up before the law takes effect?',rt:'single',dc:'ALWAYS',gt:'Check whether you have designed or scheduled a retroactive notice campaign.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-C-04',qt:'Does your privacy notice include working links to self-service tools where users can withdraw consent, access data, request corrections, deletion, and file a complaint?',rt:'single',dc:'ALWAYS',gt:'Click through your privacy notice — do the links to withdraw consent actually go somewhere functional?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-D-01',qt:'Is your consent mechanism a clear, active opt-in action — separate from terms acceptance, with no pre-ticked boxes?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'Look at your signup or onboarding flow. Is consent collected through a separate checkbox the user has to actively tick?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-D-02',qt:'Does your consent interface let users separately accept or reject consent for each processing purpose?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'Check whether your consent UI has separate toggles or checkboxes for different purposes.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-D-03',qt:'Can users withdraw their consent to data processing through a self-service option in your app or account settings?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'Open your app\'s account settings or profile page — is there a button or toggle to withdraw consent?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-D-04',qt:'Do you maintain a timestamped log of every consent event — recording who consented, when, to which version of your notice, and for which purposes?',rt:'single',dc:'SHOW IF PROFILE-05 = Yes OR PROFILE-05 = Partial',gt:'Check your database or analytics infrastructure — do you store a record linking each user account to a specific timestamp and notice version?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:3,st:'Notice and Consent',qid:'OBL-D-05',qt:'If you use a Consent Manager, have you verified it is registered with the Data Protection Board and do you have a compliant contract?',rt:'single',dc:'SHOW IF OBL-D-01 = Yes OR OBL-D-01 = Partial',gt:'Check the DPBI\'s registered Consent Manager list to confirm your provider appears.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-J-01',qt:'Do you have a named privacy contact person with their contact details published on your website or app?',rt:'single',dc:'ALWAYS',gt:'Visit your website footer and privacy policy page — is there a named individual with an email address for data-related queries?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-J-02',qt:'Do you have a dedicated grievance channel that tracks data-related complaints and resolves them within 90 days?',rt:'single',dc:'ALWAYS',gt:'Check whether data-related complaints go into a separate, tracked channel with case IDs and an SLA.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-K-01',qt:'Can a user request and receive a summary of what personal data you hold about them, what you use it for, and who you have shared it with?',rt:'single',dc:'ALWAYS',gt:'Check whether you have a self-service data access feature in your app or a published request process.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-K-02',qt:'Can a user request correction of their personal data, and does the correction flow through to all your systems and third-party processors?',rt:'single',dc:'ALWAYS',gt:'Check whether your app allows users to update their profile data, and whether that update propagates to your backend databases.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-K-03',qt:'Can a user request deletion of their personal data, and does your system actually erase the data from all systems and processors — not just deactivate the account?',rt:'single',dc:'ALWAYS',gt:'Walk through your account deletion flow end-to-end — does it trigger actual deletion of personal data from your databases?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-K-04',qt:'Do you inform your users that they can escalate unresolved data complaints to the Data Protection Board of India?',rt:'single',dc:'ALWAYS',gt:'Read through your privacy notice and grievance acknowledgement messages.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:4,st:'User Rights and Grievance',qid:'OBL-K-05',qt:'Do you provide a way for users to nominate someone who can exercise their data rights if the user dies or becomes incapacitated?',rt:'single',dc:'ALWAYS',gt:'Check your account settings — is there a nomination feature?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-F-01',qt:'Do you understand and operationally accept that you remain legally liable for any data protection breach by your vendors and processors?',rt:'single',dc:'ALWAYS',gt:'Think about how you currently manage vendor compliance.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-F-02',qt:'Do you have a signed Data Processing Agreement with every vendor, cloud provider, SaaS tool, and third party that handles personal data on your behalf?',rt:'single',dc:'ALWAYS',gt:'Make a list of every tool or service in your stack that touches personal data.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-F-03',qt:'Before using personal data to make decisions that affect users or sharing it with third parties, do you verify the data is accurate, complete, and up to date?',rt:'single',dc:'ALWAYS',gt:'Check whether your engineering or product team runs any data quality checks before personal data is used.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-F-04',qt:'Do you have an operational privacy governance program — including a data inventory, assigned privacy responsibilities, employee training, privacy-by-design, incident response plan, and regular compliance reviews?',rt:'single',dc:'ALWAYS',gt:'Check whether your privacy compliance is operational — a data inventory that is actively maintained, a named person responsible for privacy decisions.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-I-01',qt:'When a user withdraws consent or when the purpose for collecting their data is fulfilled, do you erase their personal data and instruct all vendors to erase it?',rt:'single',dc:'ALWAYS',gt:'Check your consent withdrawal workflow and account deletion flow.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-I-02',qt:'Do you track when each user last actively used your service and have a system to flag users approaching the inactivity threshold?',rt:'single',dc:'ALWAYS',gt:'Check your database — do you store a last login date or last activity timestamp for each user?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-I-03',qt:'If your platform exceeds threshold user counts (2 crore for e-commerce/social or 50 lakh for gaming), have you implemented automatic data erasure after 3 years of inactivity?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'This is a hard legal deadline — if you meet the threshold and have not built automated erasure, you will be non-compliant from enforcement.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable.',c:'NOT_APPLICABLE'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-I-04',qt:'Before deleting a user\'s data due to inactivity, do you send them a notification at least 48 hours in advance?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Erasing data without the 48-hour notice is non-compliant.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable.',c:'NOT_APPLICABLE'}]},
+  {sn:5,st:'Data Governance and Retention',qid:'OBL-I-05',qt:'When you delete a user\'s data, do you also send deletion instructions to every vendor that holds a copy and get confirmation of erasure?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Your processors holding copies of erased user data are your liability.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable.',c:'NOT_APPLICABLE'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-01',qt:'Is all personal data encrypted at rest and in transit using TLS 1.2 or higher — and are sensitive fields masked or tokenised where appropriate?',rt:'single',dc:'ALWAYS',gt:'Ask your engineering team — are production databases encrypted at rest using AES-256 or equivalent? Are all API calls made over HTTPS with TLS 1.2 or higher?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-02',qt:'Are access controls in place so that only authorised team members can access personal data — with role-based permissions, MFA for admin access, and a process to revoke access when people leave?',rt:'single',dc:'ALWAYS',gt:'Check whether every engineer on your team can read your production database directly, whether admin credentials are shared, and whether MFA is enforced.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-03',qt:'Do you generate and centrally collect access logs for all systems containing personal data — with automated alerts for unusual patterns and tamper-proof log storage?',rt:'single',dc:'ALWAYS',gt:'Ask your engineering team whether database and application access events are logged and whether there is any automated alerting.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-04',qt:'Are your access logs and security event logs retained for at least one year — and do you have a written policy confirming this retention period?',rt:'single',dc:'ALWAYS',gt:'Check your current log retention configuration — does your system retain logs for at least 12 months?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-05',qt:'Do you perform at least daily backups, store them separately from production, encrypt them, and periodically test restoration?',rt:'single',dc:'ALWAYS',gt:'Check your backup configuration — how often does it run, where are backups stored, are they encrypted, and when did your team last run a test restore?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-G-06',qt:'Do your Data Processing Agreements with vendors include specific security requirements — encryption, access controls, log retention, breach notification timelines, and your right to audit their security?',rt:'single',dc:'ALWAYS',gt:'Pull up your DPAs with key vendors and look for security clauses.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-H-01',qt:'Do you have a breach response plan that includes identifying affected users and notifying them without delay — including pre-drafted notification templates?',rt:'single',dc:'ALWAYS',gt:'Check whether you have any documented breach response playbook with a notification email template.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-H-02',qt:'Do you have an incident response plan that triggers a 72-hour countdown for reporting to the Data Protection Board — with a pre-prepared report template and clear escalation chain?',rt:'single',dc:'ALWAYS',gt:'Check whether your incident response plan includes a specific 72-hour DPBI reporting step with a named person responsible.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:6,st:'Security Practices',qid:'OBL-H-03',qt:'Do you have automated systems to detect data breaches, determine which users are affected, and a tested capability to send mass notifications quickly?',rt:'single',dc:'ALWAYS',gt:'Check whether your security infrastructure includes automated anomaly detection.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-L-01',qt:'If your product could be used by anyone under 18, do you have a mechanism to identify whether a user is a child before collecting their data?',rt:'single',dc:'SHOW IF PROFILE-04 = Some OR PROFILE-04 = Significant',gt:'Check your registration or onboarding flow — is there an age gate or date of birth field?',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-L-02',qt:'Before processing a child\'s data, do you obtain verified consent from their parent or guardian — not just a checkbox?',rt:'single',dc:'SHOW IF OBL-L-01 = Yes OR OBL-L-01 = Partial',gt:'Check whether your parental consent flow requires the parent to verify their identity through a government ID, DigiLocker, or similar.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-L-03',qt:'Have you assessed whether any of your product features or data processing could harm a child\'s well-being — such as addictive design, manipulative patterns, or harmful content targeting?',rt:'single',dc:'SHOW IF OBL-L-01 = Yes OR OBL-L-01 = Partial',gt:'Review every feature accessible to users under 18.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-L-04',qt:'Are children\'s accounts or sessions on your platform excluded from all behavioural tracking, analytics pixels, and targeted advertising?',rt:'single',dc:'SHOW IF OBL-L-01 = Yes OR OBL-L-01 = Partial',gt:'Check whether child accounts are excluded at the system level from tools like Google Analytics, Facebook Pixel, Mixpanel, or any advertising retargeting infrastructure.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-L-05',qt:'If you claim an exemption from children\'s data rules, have you documented which specific exemption applies and limited it to the permitted scope?',rt:'single',dc:'SHOW IF OBL-L-01 = Yes OR OBL-L-01 = Partial',gt:'Check whether you have a written document mapping the specific Fourth Schedule exemption.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-M-01',qt:'If you process data of persons with disability who have lawful guardians, do you obtain verified consent from the guardian — with proof of guardianship?',rt:'single',dc:'SHOW IF PROFILE-04 = Some OR PROFILE-04 = Significant',gt:'Check whether your platform has a guardian consent flow for users with disabilities.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-N-01',qt:'As a data processor, do you have a signed Data Processing Agreement with every client before processing their users\' data?',rt:'single',dc:'SHOW IF PROFILE-06 = Yes OR PROFILE-06 = Partial',gt:'Check whether you have a signed DPA with every Data Fiduciary client before processing begins.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-N-02',qt:'As a data processor, do you apply the same security safeguards to your clients\' personal data as the law requires of the data fiduciary — and can you prove it on audit?',rt:'single',dc:'SHOW IF PROFILE-06 = Yes OR PROFILE-06 = Partial',gt:'Ask your engineering team whether client personal data is encrypted at rest and in transit, access is role-restricted, and access logs are retained for one year.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-N-03',qt:'As a data processor, do you have a defined process and SLA (ideally within 24 hours) for notifying your clients if their users\' data is breached?',rt:'single',dc:'SHOW IF PROFILE-06 = Yes OR PROFILE-06 = Partial',gt:'Check whether your incident response plan includes a specific step for notifying Data Fiduciary clients within 24 hours of discovering a breach.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-O-01',qt:'If designated as a Significant Data Fiduciary, have you appointed an individual Data Protection Officer based in India who reports directly to your Board?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Check whether a named individual — not a firm — has been appointed as DPO, is physically based in India, and has a direct reporting line to your Board.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-O-02',qt:'If designated as a Significant Data Fiduciary, have you appointed an independent external auditor to evaluate your DPDP compliance?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Check whether you have engaged an independent third-party auditor with data protection expertise.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-O-03',qt:'If designated as a Significant Data Fiduciary, do you conduct a Data Protection Impact Assessment at least once every 12 months?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Check whether you have an annual DPIA cycle on your compliance calendar.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-O-04',qt:'If designated as a Significant Data Fiduciary, have you catalogued all algorithms and AI systems that process personal data and assessed whether they could harm users\' rights?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Check whether your engineering or product team has listed all systems that automate decisions based on personal data.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-O-05',qt:'If designated as a Significant Data Fiduciary, are you monitoring for government notifications that may require you to keep certain personal data within India?',rt:'single',dc:'SHOW IF PROFILE-03 = Large OR PROFILE-03 = Very large',gt:'Check whether you have set up monitoring for MeitY notifications on data localisation.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-P-01',qt:'Do you know exactly which personal data leaves India, which countries it goes to, and through which services — and are you monitoring for government restrictions?',rt:'single',dc:'SHOW IF PROFILE-08 = Yes OR PROFILE-08 = Not Sure',gt:'Map your cloud infrastructure — check the region settings for AWS, GCP, Azure, or any other cloud service you use.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-P-02',qt:'Have you reviewed your contracts with international cloud providers and processors to check whether they could be compelled to share your users\' data with a foreign government?',rt:'single',dc:'SHOW IF PROFILE-08 = Yes OR PROFILE-08 = Not Sure',gt:'Look at the terms of service and contracts for any international cloud or SaaS provider you use.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+  {sn:7,st:'Special Categories and Advanced Obligations',qid:'OBL-Q-01',qt:'If you claim any exemption from DPDP obligations, have you documented exactly which exemption applies, what processing it covers, and confirmed you still comply with security and accountability obligations?',rt:'single',dc:'SHOW IF PROFILE-10 = Yes',gt:'Check whether you have a written document that identifies the specific Section 17 or Rule 16 exemption.',opts:[{t:'Yes — we consistently follow this practice across our organisation.',c:'COMPLIANT'},{t:'No — this practice has not been implemented in our organisation.',c:'NON_COMPLIANT'},{t:'Partially — this practice exists in some areas but is not consistently implemented.',c:'PARTIAL'},{t:'Not applicable — this obligation does not apply to our organisation.',c:'NOT_APPLICABLE'}]},
+];
+
+// ============================================================
+// SECTIONS
+// ============================================================
+const SECTIONS = [
+  {sn:1, title:'Company Profile and Data Mapping'},
+  {sn:2, title:'Data Collection and Lawful Basis'},
+  {sn:3, title:'Notice and Consent'},
+  {sn:4, title:'User Rights and Grievance'},
+  {sn:5, title:'Data Governance and Retention'},
+  {sn:6, title:'Security Practices'},
+  {sn:7, title:'Special Categories and Advanced Obligations'},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const STORAGE_KEY = 'savaab_v1';
+let state = { responses: {}, assessments: [] };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+function generateId() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+// ============================================================
+// CONDITION EVALUATOR
+// ============================================================
+function conditionMatches(responseText, condValue) {
+  if (!responseText) return false;
+  const text = responseText.toLowerCase();
+  const val = condValue.toLowerCase();
+  if (val === 'not sure') return text.startsWith('unsure') || text.includes('not sure');
+  if (val === 'unsure') return text.startsWith('unsure') || text.includes('not sure');
+  return text.includes(val);
+}
+
+function isQuestionVisible(question) {
+  const dc = question.dc || 'ALWAYS';
+  if (dc === 'ALWAYS') return true;
+  const m = dc.match(/^SHOW IF (.+)$/);
+  if (!m) return true;
+  const expr = m[1];
+  const parts = expr.split(' OR ');
+  return parts.some(part => {
+    const eqIdx = part.lastIndexOf(' = ');
+    if (eqIdx < 0) return false;
+    const qid = part.substring(0, eqIdx).trim();
+    const val = part.substring(eqIdx + 3).trim();
+    const r = state.responses[qid];
+    if (!r) return false;
+    return conditionMatches(r.text, val);
+  });
+}
+
+// ============================================================
+// ASSESSMENT ENGINE
+// ============================================================
+function runAssessment() {
+  const PARTIAL_CODES = new Set(['MOSTLY_COMPLIANT', 'PARTIAL']);
+  
+  let legalScore = 100, securityScore = 100, govScore = 100;
+  let failedRules = [], tasks = [];
+  let totalEval = 0, passed = 0, failedCount = 0;
+  
+  for (const rule of RULE_ENGINE) {
+    const response = state.responses[rule.qid];
+    const code = response ? response.code : null;
+    
+    let result, deduction = 0;
+    
+    if (!code) {
+      result = 'SKIPPED';
+    } else if (rule.na && rule.naCode && code === rule.naCode) {
+      result = 'NOT_APPLICABLE';
+    } else if (code === rule.pass) {
+      result = 'PASS';
+      passed++;
+      totalEval++;
+    } else if (rule.fail.includes(code)) {
+      result = 'FAIL';
+      deduction = 1;
+      failedCount++;
+      totalEval++;
+    } else if (PARTIAL_CODES.has(code)) {
+      result = 'PARTIAL_PASS';
+      deduction = 0.5;
+      totalEval++;
+    } else {
+      result = 'FAIL';
+      deduction = 1;
+      failedCount++;
+      totalEval++;
+    }
+    
+    if (deduction > 0) {
+      const d = rule.weight * deduction;
+      if (rule.pillar === 'LEGAL') legalScore -= d;
+      else if (rule.pillar === 'SECURITY') securityScore -= d;
+      else if (rule.pillar === 'GOVERNANCE') govScore -= d;
+    }
+    
+    const legalRef = [rule.section, rule.rule !== 'NA' ? rule.rule : ''].filter(Boolean).join(' / ');
+    
+    if (result === 'FAIL') {
+      failedRules.push({
+        rule_id: rule.id,
+        pillar: rule.pillar,
+        severity: rule.severity,
+        legal_reference: legalRef,
+        observation: rule.title,
+        recommended_action: rule.action,
+        penalty_crore: rule.penalty
+      });
+    }
+    
+    if (result === 'FAIL' || result === 'PARTIAL_PASS') {
+      tasks.push({
+        task_title: rule.title,
+        pillar: rule.pillar,
+        severity: rule.severity,
+        recommended_action: rule.action,
+        legal_reference: legalRef,
+        penalty_exposure: rule.penalty,
+        status: 'OPEN'
+      });
+    }
+  }
+  
+  legalScore = Math.max(0, Math.round(legalScore));
+  securityScore = Math.max(0, Math.round(securityScore));
+  govScore = Math.max(0, Math.round(govScore));
+  
+  const overallScore = Math.max(0, Math.round(
+    legalScore * 0.40 + securityScore * 0.35 + govScore * 0.25
+  ));
+  
+  const SEV = {CRITICAL:0, HIGH:1, MEDIUM:2, LOW:3};
+  const PIL = {LEGAL:0, SECURITY:1, GOVERNANCE:2};
+  tasks.sort((a,b) => {
+    const sd = (SEV[a.severity]??99) - (SEV[b.severity]??99);
+    return sd !== 0 ? sd : (PIL[a.pillar]??99) - (PIL[b.pillar]??99);
+  });
+  
+  const risk = overallScore >= 80 ? 'LOW_RISK' : overallScore >= 50 ? 'MODERATE_RISK' : 'HIGH_RISK';
+  const totalPenalty = failedRules.filter(r => r.severity === 'CRITICAL' || r.severity === 'HIGH').reduce((s,r) => s + r.penalty_crore, 0);
+  const totalQ = QUESTIONNAIRE.filter(q => isQuestionVisibleByResponses(q, state.responses)).length;
+  const answeredQ = Object.keys(state.responses).length;
+  const completion = totalQ > 0 ? parseFloat(((answeredQ / QUESTIONNAIRE.length) * 100).toFixed(1)) : 0;
+  
+  return {
+    id: generateId(),
+    timestamp: new Date().toISOString(),
+    scores: { overall_score: overallScore, legal_score: legalScore, security_score: securityScore, governance_score: govScore },
+    risk_status: risk,
+    failed_rules: failedRules,
+    tasks,
+    penalty_exposure: { total_crore: totalPenalty, currency: 'INR', note: 'Statutory maximum. Actual liability subject to adjudication by the Data Protection Board of India.' },
+    total_rules_evaluated: totalEval,
+    rules_passed: passed,
+    rules_failed: failedCount,
+    completion_percentage: completion
+  };
+}
+
+function isQuestionVisibleByResponses(question, responses) {
+  const dc = question.dc || 'ALWAYS';
+  if (dc === 'ALWAYS') return true;
+  const m = dc.match(/^SHOW IF (.+)$/);
+  if (!m) return true;
+  const parts = m[1].split(' OR ');
+  return parts.some(part => {
+    const eqIdx = part.lastIndexOf(' = ');
+    if (eqIdx < 0) return false;
+    const qid = part.substring(0, eqIdx).trim();
+    const val = part.substring(eqIdx + 3).trim();
+    const r = responses[qid];
+    if (!r) return false;
+    return conditionMatches(r.text, val);
+  });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+let currentView = '';
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  
+  const el = document.getElementById('view-' + name);
+  if (!el) return;
+  el.classList.add('active');
+  currentView = name;
+  
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  
+  updateNavMeta();
+  
+  if (name === 'landing') renderLanding();
+  else if (name === 'dashboard') renderDashboard();
+  else if (name === 'questionnaire') renderQuestionnaire();
+  else if (name === 'history') renderHistory();
+}
+
+function updateNavMeta() {
+  const answered = Object.keys(state.responses).length;
+  const meta = document.getElementById('nav-meta');
+  if (answered > 0) meta.textContent = answered + ' answered';
+  else meta.textContent = '';
+}
+
+// ============================================================
+// RENDER: LANDING
+// ============================================================
+function renderLanding() {
+  document.getElementById('view-landing').innerHTML = `
+    <div class="landing">
+      <div class="landing-eyebrow">DPDP Act 2023 · India</div>
+      <h1 class="landing-title">Know where you<br>stand on <em>data privacy.</em></h1>
+      <p class="landing-sub">Answer questions about your data practices. Get an honest compliance score, a breakdown of your gaps, and a prioritised remediation roadmap — mapped directly to your obligations under India's Digital Personal Data Protection Act 2023.</p>
+      <button class="landing-cta" onclick="showView('questionnaire')">
+        Start Assessment
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </button>
+      <p class="landing-note">Saves automatically to your browser. No account required.</p>
+      <div class="landing-stats">
+        <div class="stat-item"><div class="stat-num">69</div><div class="stat-label">questions</div></div>
+        <div class="stat-item"><div class="stat-num">59</div><div class="stat-label">compliance rules</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">risk pillars</div></div>
+        <div class="stat-item"><div class="stat-num">May 2027</div><div class="stat-label">enforcement deadline</div></div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// RENDER: DASHBOARD
+// ============================================================
+function renderDashboard(assessment) {
+  const el = document.getElementById('view-dashboard');
+  const latest = assessment || (state.assessments.length > 0 ? state.assessments[state.assessments.length - 1] : null);
+  
+  if (!latest) {
+    el.innerHTML = `
+      <div class="dashboard-wrap">
+        <div class="page-header">
+          <h1 class="page-title">Compliance Dashboard</h1>
+          <p class="page-sub">Your DPDP Act compliance posture</p>
+        </div>
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No assessment yet.</div>
+          <div class="empty-sub">Answer the questionnaire to generate your compliance report.</div>
+          <button class="btn-primary" onclick="showView('questionnaire')">Start Assessment →</button>
+        </div>
+      </div>`;
+    return;
+  }
+  
+  el.innerHTML = renderAssessmentHTML(latest, false);
+  
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.pillar-bar-fill[data-width]').forEach(bar => {
+      bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+  }, 50);
+}
+
+function renderAssessmentHTML(a, isDetail) {
+  const s = a.scores;
+  const riskLabel = {LOW_RISK:'Low Risk', MODERATE_RISK:'Moderate Risk', HIGH_RISK:'High Risk'}[a.risk_status] || a.risk_status;
+  const riskHeadline = {LOW_RISK:"You're in good shape.", MODERATE_RISK:'You have work to do.', HIGH_RISK:'Significant gaps identified.'}[a.risk_status] || '';
+  const date = new Date(a.timestamp).toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+  
+  const failedBySeverity = ['CRITICAL','HIGH','MEDIUM','LOW'].map(sev => ({
+    sev, rules: a.failed_rules.filter(r => r.severity === sev)
+  })).filter(g => g.rules.length > 0);
+  
+  const tasksBySeverity = ['CRITICAL','HIGH','MEDIUM','LOW'].map(sev => ({
+    sev, tasks: a.tasks.filter(t => t.severity === sev)
+  })).filter(g => g.tasks.length > 0);
+
+  return `
+    <div class="${isDetail ? 'detail-view' : 'dashboard-wrap'}">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1 class="page-title">${isDetail ? 'Assessment Detail' : 'Compliance Dashboard'}</h1>
+          <p class="page-sub">${riskHeadline} &nbsp;·&nbsp; Run on ${date}</p>
+        </div>
+        <div class="dash-actions">
+          <button class="btn-primary" onclick="showView('questionnaire')">Update Assessment</button>
+          ${state.assessments.length > 1 ? '<button class="btn-secondary" onclick="showView(\'history\')">View History</button>' : ''}
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-card main">
+          <div class="score-card-label">Overall Score</div>
+          <div class="score-card-value">${s.overall_score}</div>
+          <div class="score-card-sub">out of 100</div>
+          <div><span class="risk-badge risk-${a.risk_status}">${riskLabel}</span></div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-label">Legal</div>
+          <div class="score-card-value" style="font-size:2rem">${s.legal_score}</div>
+          <div class="score-card-sub">40% of overall</div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-label">Security</div>
+          <div class="score-card-value" style="font-size:2rem">${s.security_score}</div>
+          <div class="score-card-sub">35% of overall</div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-label">Governance</div>
+          <div class="score-card-value" style="font-size:2rem">${s.governance_score}</div>
+          <div class="score-card-sub">25% of overall</div>
+        </div>
+      </div>
+
+      <div class="pillar-grid">
+        ${['LEGAL','SECURITY','GOVERNANCE'].map(p => {
+          const score = p === 'LEGAL' ? s.legal_score : p === 'SECURITY' ? s.security_score : s.governance_score;
+          return `<div class="pillar-card">
+            <div class="pillar-label">${p} <span>${score}%</span></div>
+            <div class="pillar-bar-track"><div class="pillar-bar-fill bar-${p.toLowerCase()}" data-width="${score}" style="width:0%"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-chip"><div class="summary-chip-val">${a.total_rules_evaluated}</div><div class="summary-chip-label">rules evaluated</div></div>
+        <div class="summary-chip"><div class="summary-chip-val">${a.rules_passed}</div><div class="summary-chip-label">rules passed</div></div>
+        <div class="summary-chip" style="border-color:#F5C6C2"><div class="summary-chip-val" style="color:var(--red)">${a.rules_failed}</div><div class="summary-chip-label">rules failed</div></div>
+        <div class="summary-chip"><div class="summary-chip-val">${a.completion_percentage}%</div><div class="summary-chip-label">questionnaire complete</div></div>
+      </div>
+
+      ${a.penalty_exposure.total_crore > 0 ? `
+      <div class="penalty-box">
+        <div class="penalty-label">Maximum Statutory Penalty Exposure</div>
+        <div class="penalty-value">₹${a.penalty_exposure.total_crore} crore</div>
+        <div class="penalty-note">${a.penalty_exposure.note}</div>
+      </div>` : ''}
+
+      <div class="section-block">
+        <div class="section-title">
+          Compliance Gaps
+          <span class="section-count">${a.failed_rules.length} failed obligations</span>
+        </div>
+        ${failedBySeverity.length === 0 ? '<p style="color:var(--mid);font-size:0.875rem;padding:16px 0">No failed rules. Excellent compliance posture.</p>' : ''}
+        ${failedBySeverity.map(g => `
+          <div style="margin-bottom:20px">
+            <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--mid);margin-bottom:10px;">${g.sev} · ${g.rules.length} rule${g.rules.length>1?'s':''}</div>
+            ${g.rules.map(r => `
+              <div class="rule-card" onclick="this.classList.toggle('open')">
+                <div class="rule-card-header">
+                  <div>
+                    <div class="rule-card-title">${r.observation}</div>
+                    <div class="rule-card-ref">${r.legal_reference}${r.penalty_crore > 0 ? ' · ₹' + r.penalty_crore + ' cr max' : ''}</div>
+                  </div>
+                  <div class="rule-card-badges">
+                    <span class="badge severity-${r.severity}">${r.severity}</span>
+                    <span class="badge pillar-${r.pillar}">${r.pillar}</span>
+                  </div>
+                </div>
+                <div class="rule-card-action">${r.recommended_action}</div>
+                <div class="rule-card-toggle">Tap to expand recommended action ↓</div>
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>
+
+      <div class="section-block">
+        <div class="section-title">
+          Remediation Tasks
+          <span class="section-count">${a.tasks.length} open tasks</span>
+        </div>
+        ${tasksBySeverity.length === 0 ? '<p style="color:var(--mid);font-size:0.875rem;padding:16px 0">No tasks. All obligations satisfied.</p>' : ''}
+        ${tasksBySeverity.map(g => `
+          <div style="margin-bottom:20px">
+            <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--mid);margin-bottom:8px;">${g.sev}</div>
+            ${g.tasks.map(t => `
+              <div class="task-card">
+                <div class="task-indicator task-${t.severity}"></div>
+                <div class="task-body">
+                  <div class="task-title">${t.task_title}</div>
+                  <div class="task-meta">
+                    <span class="badge pillar-${t.pillar}">${t.pillar}</span>
+                    ${t.penalty_exposure > 0 ? `<span style="font-size:0.72rem;color:var(--red);font-weight:500">₹${t.penalty_exposure}cr max</span>` : ''}
+                    <span style="font-size:0.72rem;color:var(--light)">${t.legal_reference}</span>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// RENDER: QUESTIONNAIRE
+// ============================================================
+let sectionRefs = {};
+function renderQuestionnaire() {
+  const el = document.getElementById('view-questionnaire');
+  const answered = Object.keys(state.responses).length;
+  const total = QUESTIONNAIRE.length;
+  const canSubmit = answered >= 30;
+  
+  const sidebar = SECTIONS.map(sec => {
+    const secQs = QUESTIONNAIRE.filter(q => q.sn === sec.sn && isQuestionVisible(q));
+    const secAnswered = secQs.filter(q => state.responses[q.qid]).length;
+    return `<div class="q-section-link" id="sidebar-sec-${sec.sn}" onclick="scrollToSection(${sec.sn})">
+      <span>${sec.title}</span>
+      <span class="q-section-progress">${secAnswered}/${secQs.length}</span>
+    </div>`;
+  }).join('');
+
+  const sections = SECTIONS.map(sec => {
+    const secQs = QUESTIONNAIRE.filter(q => q.sn === sec.sn);
+    return `
+      <div class="q-section-block" id="section-${sec.sn}" data-section="${sec.sn}">
+        <div class="q-section-num">Section ${sec.sn}</div>
+        <div class="q-section-heading">${sec.title}</div>
+        <div style="margin-top:24px">
+          ${secQs.map(q => renderQuestion(q)).join('')}
+        </div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="q-layout">
+      <div class="q-sidebar">
+        <div class="q-sidebar-title">Sections</div>
+        ${sidebar}
+      </div>
+      <div class="q-content" id="q-content">
+        <div class="q-top-bar">
+          <div class="q-progress-wrap">
+            <div class="q-progress-label">${answered} of ${total} questions answered</div>
+            <div class="q-progress-track"><div class="q-progress-fill" id="q-progress-fill" style="width:${(answered/total*100).toFixed(1)}%"></div></div>
+          </div>
+          <button class="q-submit-btn" id="q-submit-btn" ${canSubmit ? '' : 'disabled'} onclick="submitAssessment()">
+            Run Assessment
+          </button>
+        </div>
+        <div class="q-sections" id="q-sections">
+          ${sections}
+        </div>
+      </div>
+    </div>`;
+  
+  updateQuestionVisibility();
+}
+
+function renderQuestion(q) {
+  const response = state.responses[q.qid];
+  const isMulti = q.rt === 'multi';
+  
+  const optsHtml = q.opts.map((opt, i) => {
+    let isSelected = false;
+    if (isMulti) {
+      isSelected = response && Array.isArray(response.selectedIdxs) && response.selectedIdxs.includes(i);
+    } else {
+      isSelected = response && response.optIdx === i;
+    }
+    
+    return `<div class="q-option ${isSelected ? 'selected' : ''}" 
+      data-qid="${q.qid}" data-idx="${i}" data-multi="${isMulti}"
+      onclick="selectOption('${q.qid}', ${i}, ${isMulti})">
+      <div class="q-option-check">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="2">
+          <path d="M1 4L4 7L9 1"/>
+        </svg>
+      </div>
+      ${opt.t}
+    </div>`;
+  }).join('');
+  
+  return `<div class="q-question" id="q-${q.qid}" data-qid="${q.qid}">
+    <div class="q-question-text">${q.qt}</div>
+    ${q.gt ? `<div class="q-guidance">${q.gt}</div>` : ''}
+    ${isMulti ? '<div class="q-multi-note">Select all that apply</div>' : ''}
+    <div class="q-options">${optsHtml}</div>
+  </div>`;
+}
+
+function selectOption(qid, optIdx, isMulti) {
+  const question = QUESTIONNAIRE.find(q => q.qid === qid);
+  if (!question) return;
+  
+  if (isMulti) {
+    if (!state.responses[qid]) {
+      state.responses[qid] = { code: 'COMPLIANT', text: '', optIdx: null, selectedIdxs: [] };
+    }
+    const idxs = state.responses[qid].selectedIdxs || [];
+    const pos = idxs.indexOf(optIdx);
+    if (pos >= 0) idxs.splice(pos, 1);
+    else idxs.push(optIdx);
+    state.responses[qid].selectedIdxs = idxs;
+    state.responses[qid].text = idxs.map(i => question.opts[i].t).join(', ');
+    
+    // Update UI
+    const container = document.getElementById('q-' + qid);
+    if (container) {
+      container.querySelectorAll('.q-option').forEach((el, i) => {
+        el.classList.toggle('selected', idxs.includes(i));
+      });
+    }
+  } else {
+    const opt = question.opts[optIdx];
+    state.responses[qid] = { code: opt.c, text: opt.t, optIdx };
+    
+    const container = document.getElementById('q-' + qid);
+    if (container) {
+      container.querySelectorAll('.q-option').forEach((el, i) => {
+        el.classList.toggle('selected', i === optIdx);
+      });
+    }
+  }
+  
+  saveState();
+  updateQuestionnaireProgress();
+  updateQuestionVisibility();
+}
+
+function updateQuestionnaireProgress() {
+  const answered = Object.keys(state.responses).length;
+  const total = QUESTIONNAIRE.length;
+  const pct = (answered/total*100).toFixed(1);
+  
+  const fill = document.getElementById('q-progress-fill');
+  if (fill) fill.style.width = pct + '%';
+  
+  const label = fill ? fill.parentElement.previousElementSibling : null;
+  if (label) label.textContent = `${answered} of ${total} questions answered`;
+  
+  const btn = document.getElementById('q-submit-btn');
+  if (btn) btn.disabled = answered < 30;
+  
+  updateNavMeta();
+  updateSidebarProgress();
+}
+
+function updateSidebarProgress() {
+  SECTIONS.forEach(sec => {
+    const secQs = QUESTIONNAIRE.filter(q => q.sn === sec.sn && isQuestionVisible(q));
+    const secAnswered = secQs.filter(q => state.responses[q.qid]).length;
+    const el = document.querySelector(`#sidebar-sec-${sec.sn} .q-section-progress`);
+    if (el) el.textContent = `${secAnswered}/${secQs.length}`;
+  });
+}
+
+function updateQuestionVisibility() {
+  QUESTIONNAIRE.forEach(q => {
+    const el = document.getElementById('q-' + q.qid);
+    if (!el) return;
+    const visible = isQuestionVisible(q);
+    el.style.display = visible ? '' : 'none';
+    if (!visible && state.responses[q.qid]) {
+      // Don't clear — keep responses for already answered hidden questions
+    }
+  });
+  updateSidebarProgress();
+}
+
+function scrollToSection(sn) {
+  const el = document.getElementById('section-' + sn);
+  const content = document.getElementById('q-content');
+  if (el && content) {
+    const topBar = content.querySelector('.q-top-bar');
+    const topBarH = topBar ? topBar.offsetHeight : 0;
+    const containerTop = content.getBoundingClientRect().top;
+    const elTop = el.getBoundingClientRect().top;
+    content.scrollTop += (elTop - containerTop - topBarH - 16);
+  }
+  // Update active sidebar
+  document.querySelectorAll('.q-section-link').forEach(l => l.classList.remove('active'));
+  const sidebarEl = document.getElementById('sidebar-sec-' + sn);
+  if (sidebarEl) sidebarEl.classList.add('active');
+}
+
+// ============================================================
+// SUBMIT ASSESSMENT
+// ============================================================
+async function submitAssessment() {
+  const overlay = document.getElementById('loading-overlay');
+  overlay.classList.add('show');
+  
+  // Small delay for UX
+  await new Promise(r => setTimeout(r, 800));
+  
+  try {
+    const result = runAssessment();
+    state.assessments.push(result);
+    saveState();
+    
+    overlay.classList.remove('show');
+    showView('dashboard');
+    renderDashboard(result);
+    
+    // Animate pillar bars
+    setTimeout(() => {
+      document.querySelectorAll('.pillar-bar-fill[data-width]').forEach(bar => {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+      });
+    }, 100);
+    
+    showToast('Assessment complete. ' + result.rules_failed + ' gaps identified.', result.rules_failed > 0 ? 'error' : 'success');
+  } catch(e) {
+    overlay.classList.remove('show');
+    showToast('Assessment failed: ' + e.message, 'error');
+  }
+}
+
+// ============================================================
+// RENDER: HISTORY
+// ============================================================
+function renderHistory() {
+  const el = document.getElementById('view-history');
+  const assessments = [...state.assessments].reverse();
+  
+  if (assessments.length === 0) {
+    el.innerHTML = `
+      <div class="history-wrap">
+        <div class="page-header">
+          <h1 class="page-title">Assessment History</h1>
+          <p class="page-sub">Track your compliance progress over time</p>
+        </div>
+        <div class="empty-state">
+          <div class="empty-icon">📈</div>
+          <div class="empty-title">No assessments yet.</div>
+          <div class="empty-sub">Run your first assessment to start tracking progress.</div>
+          <button class="btn-primary" onclick="showView('questionnaire')">Start Assessment →</button>
+        </div>
+      </div>`;
+    return;
+  }
+  
+  const items = assessments.map((a, i) => {
+    const date = new Date(a.timestamp).toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+    const time = new Date(a.timestamp).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+    const riskLabel = {LOW_RISK:'Low Risk', MODERATE_RISK:'Moderate Risk', HIGH_RISK:'High Risk'}[a.risk_status] || a.risk_status;
+    const delta = i < assessments.length - 1 ? a.scores.overall_score - assessments[i+1].scores.overall_score : null;
+    const deltaStr = delta !== null ? (delta >= 0 ? `<span style="color:#27AE60;font-size:0.8rem">▲ ${delta}</span>` : `<span style="color:var(--red);font-size:0.8rem">▼ ${Math.abs(delta)}</span>`) : '';
+    
+    return `
+      <div class="history-item" onclick="viewHistoryItem(${state.assessments.length - 1 - i})">
+        <div class="history-date">${date}<br><span style="color:var(--light)">${time}</span></div>
+        <div class="history-score">${a.scores.overall_score} ${deltaStr}</div>
+        <div class="history-risk">
+          <span class="risk-badge risk-${a.risk_status}">${riskLabel}</span>
+          <div class="history-meta">${a.rules_failed} gaps · ${a.total_rules_evaluated} rules evaluated · ${a.completion_percentage}% complete</div>
+        </div>
+        <div class="history-arrow">→</div>
+      </div>`;
+  }).join('');
+  
+  el.innerHTML = `
+    <div class="history-wrap">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h1 class="page-title">Assessment History</h1>
+          <p class="page-sub">${assessments.length} assessment${assessments.length !== 1 ? 's' : ''} on record</p>
+        </div>
+        <button class="btn-primary" onclick="showView('questionnaire')">New Assessment</button>
+      </div>
+      ${assessments.length > 1 ? renderTrend(assessments) : ''}
+      ${items}
+    </div>`;
+}
+
+function renderTrend(assessments) {
+  const reversed = [...assessments].reverse();
+  const scores = reversed.map(a => a.scores.overall_score);
+  const max = 100, min = 0;
+  const w = 600, h = 80;
+  const pad = 20;
+  const points = scores.map((s, i) => {
+    const x = pad + (i / (scores.length - 1)) * (w - pad*2);
+    const y = h - pad - ((s - min) / (max - min)) * (h - pad*2);
+    return `${x},${y}`;
+  }).join(' ');
+  
+  return `
+    <div class="score-card" style="margin-bottom:24px;overflow:hidden">
+      <div class="score-card-label">Overall Score Trend</div>
+      <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:80px;margin-top:8px">
+        <polyline points="${points}" fill="none" stroke="var(--red)" stroke-width="2" stroke-linejoin="round"/>
+        ${reversed.map((a, i) => {
+          const x = pad + (i / (scores.length - 1)) * (w - pad*2);
+          const y = h - pad - ((scores[i] - min) / (max - min)) * (h - pad*2);
+          return `<circle cx="${x}" cy="${y}" r="4" fill="var(--red)"/>
+          <text x="${x}" y="${y - 8}" text-anchor="middle" font-size="10" fill="var(--mid)" font-family="DM Sans, sans-serif">${scores[i]}</text>`;
+        }).join('')}
+      </svg>
+    </div>`;
+}
+
+function viewHistoryItem(idx) {
+  const a = state.assessments[idx];
+  if (!a) return;
+  document.getElementById('view-detail').innerHTML = renderAssessmentHTML(a, true);
+  // Override back button
+  document.getElementById('view-detail').querySelector('.dash-actions').innerHTML = `
+    <button class="btn-secondary" onclick="showView('history')">← Back to History</button>
+    <button class="btn-primary" onclick="showView('questionnaire')">Update Assessment</button>`;
+  
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-detail').classList.add('active');
+  
+  setTimeout(() => {
+    document.querySelectorAll('.pillar-bar-fill[data-width]').forEach(bar => {
+      bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+  }, 100);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type === 'error' ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+
+// Determine initial view
+if (state.assessments.length > 0) {
+  showView('dashboard');
+} else if (Object.keys(state.responses).length > 0) {
+  showView('questionnaire');
+} else {
+  showView('landing');
+}
+
+// Scroll spy for questionnaire sidebar
+document.getElementById('view-questionnaire').addEventListener('scroll', () => {}, {passive:true});
+</script>
+</body>
+</html>
